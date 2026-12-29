@@ -86,6 +86,29 @@
     return { empty: e, full: f, eye: m };
   }
 
+  /* Level 2's pillars: the reef's rock in the design system's deeper rock colours, wearing the other
+     corals the design system draws (branches and fans from the reef floor, tubes from the Midnight Abyss) */
+  function darkCoral(svg, kind) {
+    const O = 'var(--outline)', floor = IA.backdrop('reef');
+    const piece = at => { const i = floor.indexOf('<g transform="translate(' + at); return floor.slice(floor.indexOf('>', i) + 1, floor.indexOf('</g>', i)); };
+    const shapes = { branch: [piece('334 632'), 'var(--accent)', 8, .5], fan: [piece('52 622'), 'var(--accent)', 4.6, .5] };
+    const grow = (name, x, y, c, size) => {        // an ink outline behind, then the coral itself
+      const [art, was, w, k] = shapes[name], z = k * (size || 1), own = art.split('var(--near)').join(c);
+      const line = own.split(was).join(O).replace('stroke-width="' + w + '"', 'stroke-width="' + (w + 5 / z) + '"');
+      return '<g transform="translate(' + x + ' ' + y + ') scale(' + z + ')">' + line + own.split(was).join(c) + '</g>';
+    };
+    const tubes = (x, y, a, b) => [[-7, 0, 8, a], [8, 10, 6, b], [6, -10, 5, a]].map(([dx, dy, r, c]) =>
+      '<circle cx="' + (x + dx) + '" cy="' + (y + dy) + '" r="' + r + '" fill="' + c + '" stroke="' + O + '" stroke-width="2.4"/><circle cx="' + (x + dx) + '" cy="' + (y + dy) + '" r="' + r * .36 + '" fill="' + O + '"/>').join('');
+    const A = 'var(--accent)', B = 'var(--accent-2)';
+    const dress = [
+      y => grow('branch', -15, y + 2, B) + tubes(15, y + 42, A, A),
+      y => grow('fan', -14, y - 8, A) + grow('branch', 17, y + 58, B, .8),
+      y => tubes(-15, y - 8, B, A) + grow('fan', 14, y + 46, B, .9)
+    ][kind];
+    return svg.replace(/<g stroke-linecap="round"><path d="M-22 ([\d.]+)v-22.*?<\/g><circle[^>]*\/><path[^>]*\/>/g, (_, y) => dress(+y))
+      .replace(/var\(--(rock[\w-]*)\)/g, (_, n) => colour(n, 'midnight'));
+  }
+
   /* Everything that changes colour from one zone to the next */
   async function zoneArt(zone, S) {
     const L = layers(zone), Z = {}, LEN = 640 + EXTRA, AWAY = 9000;
@@ -101,22 +124,23 @@
     // Three variants. Each pillar is drawn at full length once and slid to fit any gap.
     // A pillar is drawn by asking for a gate whose other half is far out of view.
     Z.gates = [];
-    for (const x of [40, 171, 302]) Z.gates.push({
-      top: await bake(IA.gate(zone, x, (LEN + AWAY) / 2, AWAY - LEN).split('</g><g transform="translate(' + x + ' ' + AWAY)[0] + '</g>', [x - 44, 0, 88, LEN + 4], S, zone),
-      bottom: await bake(IA.gate(zone, x, (-EXTRA - AWAY) / 2, AWAY - EXTRA), [x - 44, -EXTRA - 4, 88, LEN + 4], S, zone),
+    const gate = (x, y, gap, kind) => zone === 'twilight' ? darkCoral(IA.gate('reef', x, y, gap), kind) : IA.gate(zone, x, y, gap);
+    for (const [kind, x] of [40, 171, 302].entries()) Z.gates.push({
+      top: await bake(gate(x, (LEN + AWAY) / 2, AWAY - LEN, kind).split('</g><g transform="translate(' + x + ' ' + AWAY)[0] + '</g>', [x - 44, 0, 88, LEN + 4], S, zone),
+      bottom: await bake(gate(x, (-EXTRA - AWAY) / 2, AWAY - EXTRA, kind), [x - 44, -EXTRA - 4, 88, LEN + 4], S, zone),
       w: 88, h: LEN + 4
     });
     return Z;
   }
 
   /* The new-level banner as a picture, so the squid can swim in front of it */
-  async function bannerArt(zone, S) {
+  async function bannerArt(zone, S, level) {
     const box = document.createElement('div'); box.innerHTML = IA.zoneBanner(zone);
-    const [small, big] = [...box.querySelector('.ia-banner-t').children].map(e => e.textContent);
+    const small = 'LEVEL ' + (level - 1) + ' COMPLETE!', big = 'LEVEL ' + level;
     const p = await bake(box.querySelector('.ia-paper').outerHTML, [0, 0, 272, 92], S, zone), g = p.c.getContext('2d');
     g.scale(S, S); g.textAlign = 'center';
     g.font = '14px "Abyss Caps"'; g.fillStyle = colour('paper-ink'); g.fillText(small, 136, 34);
-    g.font = '24px "Abyss Caps"'; g.fillStyle = colour('outline'); g.fillText(big, 136, 63);
+    g.font = '30px "Abyss Caps"'; g.fillStyle = colour('outline'); g.fillText(big, 136, 67);
     p.x = -136; return p;
   }
 
@@ -143,9 +167,9 @@
     A.bubble = await bake(IA.bubble(0, 0, 7), [-9, -9, 18, 18], S);
     A.burst = await bake(Array.from({ length: BURST_N }, (_, i) => '<g transform="translate(' + i * BURST_BOX[2] + ' 0)">' + IA.vfx('burst', i / (BURST_N - 1)) + '</g>').join(''),
       [BURST_BOX[0], BURST_BOX[1], BURST_BOX[2] * BURST_N, BURST_BOX[3]], S * .5);
-    A.meter = await depthMeter(0, S);
+    A.meters = []; for (const l of window.LEVELS) A.meters.push(await depthMeter(0, S));
     A.figures = figures(S);
-    for (const l of window.LEVELS) { const Z = await zoneArt(l.zone, S); Z.banner = await bannerArt(l.zone, S); A.zones.push(Z); }
+    for (const l of window.LEVELS) { const Z = await zoneArt(l.zone, S); Z.banner = await bannerArt(l.zone, S, A.zones.length + 1); A.zones.push(Z); }
     // One sheet at a time, to keep the peak memory low on phones
     for (const name in CLIPS) A.clips[name] = await sheet(name, name === 'idle' || name === 'victory' ? 1 : Math.min(1, S / 3));
     return A;

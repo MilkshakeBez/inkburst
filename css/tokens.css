@@ -72,3 +72,5 @@
 .button{font:400 20px/24px var(--font-display);letter-spacing:normal}
 .label{font:400 15px/20px var(--font-display);letter-spacing:0.03em}
 [data-theme="twilight"]{--water-1:#2f93a6;--water-2:#21748d;--water-3:#185a74;--water-4:#114561;--far:#1b647f;--near:#0d3850;--light:#3f9fb0;--rock:#8a6147;--rock-light:#b48559;--rock-shade:#5c3c33;--lip:#f0c98a;--accent:#5fb394;--accent-2:#8f86d6;--rim:#a9ecec;--puff:#dfeeea;--puff-shade:#a9c9cb;--puff-line:#345a6b;--speed-line:#c4e8ec;}
+/* The deeper rock colours, for the level 2 coral pillars */
+[data-theme="midnight"]{--rock:#46607a;--rock-light:#6d8ba3;--rock-shade:#2b3e54;}

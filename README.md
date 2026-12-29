@@ -2,7 +2,7 @@
 
 A one-tap arcade game: jet a squid through the gaps in the reef. Plain HTML, CSS and JavaScript, with nothing to build or install.
 
-This prototype holds two levels: the Sunlit Reef, then from 200m the darker Twilight Drop.
+This prototype holds two levels: the Sunlit Reef, then from 1000m, once the depth tracker is full, the darker Twilight Drop.
 
 ## Play
 

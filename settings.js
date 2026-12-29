@@ -6,7 +6,7 @@
 window.LEVELS = [
   {
     zone: 'reef',        // Level 1: The Sunlit Reef
-    endsAt: 200,         // depth in metres that completes the level
+    endsAt: 1000,        // depth in metres that completes the level: the bottom of the tracker on the left
     gravity: 1500,       // higher = sinks faster
     tapStrength: 420,    // upward speed of one tap
     scrollSpeed: 130,    // how fast gates come at you

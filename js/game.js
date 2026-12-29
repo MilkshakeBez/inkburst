@@ -77,13 +77,30 @@
   // Hand every picture to the painter. With a graphics chip, the originals can then be let go to save memory
   const tex = p => { p.t = P.texture(p.c); return p; };
   for (const Z of A.zones) { ['water', 'far', 'near', 'sink', 'speed', 'puff', 'banner'].forEach(k => tex(Z[k])); Z.gates.forEach(a => { tex(a.top); tex(a.bottom); }); }
-  [A.sweat, A.stars, A.bubble, A.burst, ...Object.values(A.figures), ...Object.values(A.clips), ...Object.values(A.meter)].forEach(tex);
+  [A.sweat, A.stars, A.bubble, A.burst, ...Object.values(A.figures), ...Object.values(A.clips), ...A.meters.flatMap(m => Object.values(m))].forEach(tex);
   if (P.kind === 'webgl') {
     const drop = p => { p.c.width = p.c.height = 0; };
     for (const Z of A.zones) Z.gates.forEach(a => { drop(a.top); drop(a.bottom); });
     for (const n in A.clips) if (n !== 'victory') drop(A.clips[n]);
   }
-  async function newMeter(m) { m = await ART.depthMeter(m, A.scale); Object.values(m).forEach(tex); Object.values(A.meter).forEach(p => P.free(p.t)); A.meter = m; }
+  /* The tracker on the left: 0 at the top, 5 at its last dot. The whole tracker is one level, so it
+     fills as the level is completed and starts again in the next. The last level runs on past the bottom. */
+  function along(m, l) {
+    const start = l ? LEVELS[l - 1].endsAt : 0, end = LEVELS[l].endsAt;
+    return 5 * clamp((m - start) / (Number.isFinite(end) ? end - start : LEVELS[0].endsAt), 0, 1);
+  }
+  // The gold best marker is drawn by the design system, which wants a depth on its own uneven scale
+  function markerDepth(p) {
+    if (!p) return 0;
+    const z = Object.values(IA.ZONES), i = Math.floor(Math.min(p, 4.99));
+    return i < 4 ? Math.max(1, z[i].from + (p - i) * (z[i].to - z[i].from)) : 1801 - 900 * Math.log(1 - (Math.min(p, 4.99) - 4));
+  }
+  async function newMeters(best) {
+    for (let l = 0; l < LEVELS.length; l++) {
+      const m = await ART.depthMeter(markerDepth(along(best, l)), A.scale), old = A.meters[l];
+      Object.values(m).forEach(tex); A.meters[l] = m; Object.values(old).forEach(p => P.free(p.t));
+    }
+  }
 
   let state = 'menu';           // menu, run, hold (waiting for a tap), hit, over
   let bannerT = 9999;           // milliseconds since the new-level banner appeared
@@ -225,7 +242,7 @@
     state = 'over'; endT = 400; overAt = performance.now();
     // A run that TUNE started in level 2 never counts as a record
     const isBest = !from && lastDepth > best, record = isBest && best > 0;
-    if (isBest) { best = lastDepth; try { localStorage.setItem('ink-abyss-best', best); } catch (e) {} newMeter(best); }
+    if (isBest) { best = lastDepth; try { localStorage.setItem('ink-abyss-best', best); } catch (e) {} newMeters(best); }
     const zone = LEVELS[lv].zone, job = window.SHARE.prepare({ zone, depth: lastDepth, bursts: taps, score, best, isBest });
     const el = $('end'), card = part(IA.screenEnd({ zone, depth: lastDepth, score, puffs: taps, rank: '', record }).replace('JET PUFFS', 'TOTAL INKS'), '.ia-end');
     el.innerHTML = '<div class="scrim"></div><div class="screen"></div>';
@@ -320,11 +337,6 @@
     const cw = f.t.w / f.chars.length, ch = f.t.h / 2;
     for (let row = 0; row < 2; row++) { let at = x - w * k / 2; for (const t of text) { P.draw(f.t, f.chars.indexOf(t) * cw, row * ch, cw, ch, at + (f.adv[t] - f.cw) * k / 2, y - f.base * k, f.cw * k, f.ch * k); at += f.adv[t] * k; } }
   }
-  const zones = Object.values(IA.ZONES);
-  function depthPos(m) { // same scale as the design system's DepthMeter: an equal length for each zone
-    for (let i = 0; i < 4; i++) if (m <= zones[i].to) return i + Math.max(0, (m - zones[i].from) / (zones[i].to - zones[i].from));
-    return 4 + (1 - Math.exp(-(m - 1801) / 900));
-  }
 
   function draw() {
     let sx = 0, sy = 0;
@@ -374,7 +386,7 @@
     number(A.figures.score, String(score), mid, hud + 50, k);
     number(A.figures.depth, depth() + 'm', mid, hud + 80, 1);
     P.view(S, 0, 0);
-    const m = A.meter, mx = 8 + inset, top = oy + 156, h = 14 + depthPos(depth()) * 60, f = m.full.t;
+    const m = A.meters[lv], mx = 8 + inset, top = oy + 156, h = 14 + along(dist * F.metresPerPixel, lv) * 60, f = m.full.t;
     pic(m.empty, mx, top);
     P.draw(f, 0, 0, f.w, h / 330 * f.h, mx, top, 34, h);
     pic(m.eye, mx, top + h - 14);
@@ -424,7 +436,7 @@
   addEventListener('orientationchange', () => setTimeout(resized, 350));   // iPhones report the new size late
   $('loading').remove(); layout();
   showMenu();
-  if (best) newMeter(best);
+  if (best) newMeters(best);
   requestAnimationFrame(frame);
 
   // For automated checks only
