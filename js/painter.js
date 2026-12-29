@@ -15,9 +15,11 @@ window.Painter = function (canvas) {
     const c = canvas.getContext('2d', { alpha: false });
     return {
       kind: '2d', smooth: false,
-      texture: src => ({ src, w: src.width, h: src.height }), free() {}, begin() {}, end() {},
+      texture: src => ({ src, w: src.width, h: src.height }), slowTexture: async src => ({ src, w: src.width, h: src.height, own: true }),
+      free(o) { if (o.own && o.src.close) o.src.close(); }, begin() {}, end() {},
       view(s, x, y) { S = s; c.setTransform(s, 0, 0, s, x, y); },
-      draw(t, sx, sy, sw, sh, x, y, w, h, alpha, flip) {
+      draw(t, sx, sy, sw, sh, x, y, w, h, alpha, flip, glow) {
+        if (glow) return;
         if (alpha !== undefined) c.globalAlpha = alpha;
         if (flip) { c.save(); c.translate(2 * x + w, 0); c.scale(-1, 1); }
         c.drawImage(t.src, sx, sy, sw, sh, x, y, w, h);
@@ -30,7 +32,7 @@ window.Painter = function (canvas) {
   const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram();
   gl.attachShader(prog, shader(gl.VERTEX_SHADER, 'attribute vec2 p;attribute vec3 t;uniform vec2 r;varying vec3 v;void main(){v=t;gl_Position=vec4(p.x*r.x-1.,1.-p.y*r.y,0.,1.);}'));
-  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, 'precision highp float;uniform sampler2D s;varying vec3 v;void main(){gl_FragColor=texture2D(s,v.xy)*v.z;}'));
+  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, 'precision highp float;uniform sampler2D s;varying vec3 v;void main(){vec4 c=texture2D(s,v.xy);gl_FragColor=v.z>1.5?vec4(.49,.918,.949,1.)*c.a:c*v.z;}'));
   gl.linkProgram(prog); gl.useProgram(prog);
   const MAX = 400, data = new Float32Array(MAX * 20), index = new Uint16Array(MAX * 6), runs = [];
   for (let i = 0; i < MAX; i++) index.set([0, 1, 2, 2, 1, 3].map(k => k + i * 4), i * 6);
@@ -55,12 +57,25 @@ window.Painter = function (canvas) {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
       return { tex, w: src.width, h: src.height };
     },
+    /* Hand over a big picture a slice at a time, one slice to a frame, so a level can load during play */
+    async slowTexture(src, rest) {
+      if (!window.createImageBitmap || !src.close) return this.texture(src);
+      const w = src.width, h = src.height, tex = gl.createTexture(), ROWS = 256; gl.bindTexture(gl.TEXTURE_2D, tex);
+      for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      for (let y = 0; y < h; y += ROWS) {
+        const part = await createImageBitmap(src, 0, y, w, Math.min(ROWS, h - y));
+        gl.bindTexture(gl.TEXTURE_2D, tex); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGBA, gl.UNSIGNED_BYTE, part); part.close();
+        await rest();
+      }
+      src.close(); return { tex, w, h };
+    },
     free(o) { gl.deleteTexture(o.tex); },
     begin() { n = 0; runs.length = 0; run = null; },
     view(s, x, y) { S = s; X = x; Y = y; },
-    draw(o, sx, sy, sw, sh, x, y, w, h, alpha, flip) {
+    draw(o, sx, sy, sw, sh, x, y, w, h, alpha, flip, glow) {     // glow: the picture's shape in the rim colour
       if (n === MAX) return;
-      const a = alpha === undefined ? 1 : alpha, x0 = x * S + X, y0 = y * S + Y, x1 = x0 + w * S, y1 = y0 + h * S;
+      const a = glow ? 2 : alpha === undefined ? 1 : alpha, x0 = x * S + X, y0 = y * S + Y, x1 = x0 + w * S, y1 = y0 + h * S;
       if (x1 < 0 || y1 < 0 || x0 > canvas.width || y0 > canvas.height) return;
       let u0 = sx / o.w, u1 = (sx + sw) / o.w; const v0 = sy / o.h, v1 = (sy + sh) / o.h;
       if (flip) { const u = u0; u0 = u1; u1 = u; }

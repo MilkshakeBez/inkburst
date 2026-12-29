@@ -11,13 +11,15 @@
 
   async function picture(r) {
     const c = ART.canvas(W * SCALE, H * SCALE), g = c.getContext('2d'); g.scale(SCALE, SCALE);
-    const put = async (svg, x, y, w, h, zone) => g.drawImage((await ART.bake(svg, [0, 0, w, h], SCALE, zone)).c, x, y, w, h);
+    const put = async (svg, x, y, w, h) => g.drawImage((await ART.bake(svg, [0, 0, w, h], SCALE)).c, x, y, w, h);
     const text = (s, x, y, size, fill, align, line) => {
       g.font = size + 'px "Abyss Caps"'; g.textAlign = align || 'left'; g.lineJoin = 'round';
       if (line) { g.lineWidth = line; g.strokeStyle = ART.colour('outline'); g.strokeText(s, x, y + 1.5); g.strokeText(s, x, y); }
       g.fillStyle = ART.colour(fill); g.fillText(s, x, y);
     };
-    await put('<g transform="translate(0 -160)">' + IA.backdrop(r.zone) + '</g>', 0, 0, W, H, r.zone);
+    const { far, near } = ART.MAP, Q = ART.SCALE, back = await ART.openPicture(r.level, 'back'), land = await ART.openPicture(r.level, 'land');   // the level the run ended in
+    g.drawImage(back, 0, 160 * Q, W * Q, H * Q, 0, 0, W, H); g.drawImage(land, 0, far.sy + 160 * Q, W * Q, H * Q, 0, 0, W, H);
+    g.drawImage(land, 0, near.sy, W * Q, near.sh, 0, near.y - 160, W, near.h); if (back.close) { back.close(); land.close(); }
     await put(window.BRAND.logo(180).replace('width="180"', 'width="180" height="108"'), 90, 12, 180, 108);
     text(r.isBest ? 'NEW PERSONAL BEST!' : 'PERSONAL BEST ' + r.best + 'm', W / 2, 150, r.isBest ? 30 : 24, r.isBest ? 'gold' : 'foam', 'center', 7);
 
