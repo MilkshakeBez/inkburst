@@ -11,7 +11,7 @@ body{position:fixed;inset:0;user-select:none;-webkit-user-select:none;-webkit-to
 [hidden]{display:none!important}
 .screen{position:absolute;left:0;top:var(--oy);width:360px;height:640px}
 .scrim{position:absolute;inset:0;background:var(--scrim)}
-#loading{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:var(--foam);background:var(--scrim-solid);font-family:var(--font-display)}
+#loading{position:fixed;z-index:9;overflow:hidden;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:var(--foam);background:var(--scrim-solid);font-family:var(--font-display)}
 
 #hudbtn{position:absolute;inset:0}
 #hudbtn .ia-pause{position:absolute;right:16px;top:var(--hud)}
@@ -99,3 +99,10 @@ body:not(.docked) #end .row:has(.tunes) .ia-btn{font-size:13px}
 .sideways #tune{padding:8px 16px 10px}
 .sideways #tune .r{height:40px}
 #ui:has(#share:not([hidden])) #end .screen{visibility:hidden}
+
+/* Loading: bubbles drift up behind the words. Only transform and opacity move, so the phone's graphics chip
+   keeps them going while the game is busy loading */
+.bubbles{position:absolute;inset:0;z-index:-1}
+.bubbles svg{position:absolute;bottom:-60px;overflow:visible;will-change:transform,opacity;animation:rise-up var(--rise) linear var(--start) infinite}
+@keyframes rise-up{0%{transform:translate(0,0);opacity:0}12%{opacity:1}30%{transform:translate(var(--sway),-33vh)}60%{transform:translate(calc(var(--sway)*-1),-66vh)}85%{opacity:1}100%{transform:translate(0,-110vh);opacity:0}}
+@media(prefers-reduced-motion:reduce){.bubbles svg{bottom:30%;animation-name:glimmer}@keyframes glimmer{50%{opacity:.25}}}
