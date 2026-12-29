@@ -12,15 +12,18 @@
 
   /* ---------- fit the screen ----------
      The play area is the same on every screen, so the game is equally hard everywhere.
-     A computer gets a margin of reef around it, and the TUNE panel docked beside it. */
-  const SIDE = 344, EDGE = 24;
-  let docked = false, S = 2, cap = ART.MAX_SCALE, oy = 0, VH = H, hud = 28;
+     A computer gets a margin of reef around it, and the TUNE panel docked beside it.
+     A phone on its side gets the same layout, with full-size buttons beside the game. */
+  const SIDE = 344, fingers = matchMedia('(pointer: coarse)').matches;
+  let docked = false, sideways = false, EDGE = 24, S = 2, cap = ART.MAX_SCALE, oy = 0, VH = H, hud = 28;
   function layout() {
-    const vw = innerWidth, vh = innerHeight, framed = (vh - EDGE * 2) * W / H;
-    docked = vh >= 560 && (vw - framed) / 2 >= SIDE;
+    const vw = innerWidth, vh = innerHeight;
+    sideways = vh < 560 && vw - vh * W / H >= 400; EDGE = sideways ? 5 : 24;
+    const framed = (vh - EDGE * 2) * W / H;
+    docked = sideways || (vh >= 560 && (vw - framed) / 2 >= SIDE);
     const tall = docked ? H : clamp(vh / (vw / W), H, H + ART.EXTRA * 2);
     const w = docked ? framed : Math.min(vw, vh * W / tall), k = w / W;    // CSS pixels per game pixel
-    document.body.classList.toggle('docked', docked);
+    document.body.classList.toggle('docked', docked); document.body.classList.toggle('sideways', sideways);
     VH = tall; oy = (VH - H) / 2;
     hud = Math.max(oy ? 20 : 28, $('safe').offsetHeight / k + 12);
     Object.assign(stage.style, { width: w + 'px', height: VH * k + 'px', left: (vw - w) / 2 + 'px', top: (vh - VH * k) / 2 + 'px' });
@@ -28,14 +31,18 @@
     ui.style.setProperty('--oy', oy + 'px'); ui.style.setProperty('--hud', hud + 'px');
     const cw = Math.round(W * Math.min(cap, k * (devicePixelRatio || 1)));
     S = cw / W; world.width = cw; world.height = Math.round(VH * S);
-    drawSea(vw, vh, w, k); placeTune((vw + w) / 2 + EDGE);
-    $('keys').hidden = !docked; $('keys').style.right = (vw + w) / 2 + EDGE + 'px';
+    drawSea(vw, vh, w, k); placeTune((vw + w) / 2 + (sideways ? 16 : 24), (vw - w) / 2, vh);
+    const beside = (vw + w) / 2 + 24 + 'px';
+    $('keys').hidden = !docked || (sideways && window.TUNE.on);
+    Object.assign($('keys').style, sideways ? { left: beside, right: 'auto', textAlign: 'left' } : { left: 'auto', right: beside, textAlign: '' });
+    $('side').hidden = !sideways; $('side').style.right = beside;
   }
   /* The water beside the play area: the same finished art, painted once per window size */
   function drawSea(vw, vh, w, k) {
     const sea = $('sea'); sea.hidden = !A || vw - w < 2; if (sea.hidden) return;
-    sea.width = vw; sea.height = vh;
-    const g = sea.getContext('2d'), left = (vw - w) / 2, top = (vh - VH * k) / 2 + oy * k;
+    const sharp = Math.min(2, devicePixelRatio || 1); sea.width = vw * sharp; sea.height = vh * sharp;
+    const g = sea.getContext('2d'); g.scale(sharp, sharp);
+    const left = (vw - w) / 2, top = (vh - VH * k) / 2 + oy * k;
     g.fillStyle = ART.colour('light'); g.fillRect(0, 0, vw, vh);
     for (let i = -Math.ceil(left / w); i * w + left < vw; i++) {     // mirror every other tile so the bands meet
       g.save(); g.translate(Math.round(left + i * w) + (i % 2 ? w : 0), top); g.scale(i % 2 ? -1 : 1, 1);
@@ -45,9 +52,11 @@
     g.fillStyle = ART.colour('scrim'); g.fillRect(0, 0, vw, vh);
   }
   let wasDocked = false;
-  function placeTune(x) {
+  function placeTune(x, room, vh) {
     const t = $('tune');
-    if (docked) { if (t.parentNode !== document.body) document.body.append(t); t.style.left = x + 'px'; t.hidden = !A || !window.TUNE.on; }
+    if (docked) { if (t.parentNode !== document.body) document.body.append(t); t.style.left = x + 'px'; t.hidden = !A || !window.TUNE.on;
+      const notch = parseFloat(getComputedStyle($('safe')).paddingRight) || 0;   // shrink to fit a sideways phone
+      t.style.setProperty('--fit', sideways && t.offsetHeight ? Math.min(1, (vh - 12) / t.offsetHeight, (room - notch - 24) / t.offsetWidth) : 1); }
     else if (wasDocked) { $('ui').append(t); t.style.left = ''; t.hidden = true; }
     wasDocked = docked;
   }
@@ -161,9 +170,19 @@
   function pause() { if (state !== 'run' && state !== 'hold') return; hold(); hideTune(); $('hint').hidden = true; $('paused').hidden = false; }
   function resume() { $('paused').hidden = true; $('hint').hidden = false; }
   $('hudbtn').lastElementChild.onclick = pause;
-  $('keys').innerHTML = [['SPACE OR CLICK', 'JET'], ['P', 'PAUSE'], ['ENTER', 'RETRY']].map(([a, b]) => '<div class="ia-ink ia-ink--sm label">' + a + '</div><div class="ia-ink ia-ink--sm depth">' + b + '</div>').join('');
+  $('keys').innerHTML = (fingers ? [['TAP ANYWHERE', 'JET']] : [['SPACE OR CLICK', 'JET'], ['P', 'PAUSE'], ['ENTER', 'RETRY']]).map(([a, b]) => '<div class="ia-ink ia-ink--sm label">' + a + '</div><div class="ia-ink ia-ink--sm depth">' + b + '</div>').join('');
   $('paused').innerHTML = '<div class="scrim"></div><div class="in"><div class="ia-ink title">PAUSED</div>' + IA.button('RESUME', { width: 248 }) + IA.button('MAIN MENU', { kind: 'slate', width: 248 }) + '</div>';
   { const [a, b] = $('paused').querySelectorAll('button'); a.onclick = resume; b.onclick = showMenu; }
+
+  // The buttons beside the game on a sideways phone, where the ones inside it would be too small
+  let sideShows = '';
+  function drawSide() {
+    const now = !sideways ? '' : !$('paused').hidden ? 'paused' : state === 'over' ? 'over' : state === 'run' || state === 'hold' ? 'run' : '';
+    if (now === sideShows) return; sideShows = now;
+    const set = { paused: [['RESUME', 'go', resume], ['MAIN MENU', 'slate', showMenu]], over: [['RETRY', 'go', () => startRun(false)], ['MAIN MENU', 'slate', showMenu]], run: [['PAUSE', 'slate', pause]] }[now] || [];
+    $('side').innerHTML = set.map(([t, kind]) => IA.button(t, { kind, width: 168 })).join('');
+    [...$('side').children].forEach((b, i) => { b.onclick = set[i][2]; });
+  }
 
   function openTune() {
     if (state !== 'run' && state !== 'hold' && state !== 'over') return;
@@ -352,9 +371,11 @@
     if (state === 'hit') { hitT += ms; if (hitT >= 400) showEnd(); }
     if (state === 'over') tickEnd(ms);
     if (state !== 'hold') animate(ms);
-    draw();
+    draw(); drawSide();
   }
-  addEventListener('resize', layout);
+  function resized() { const was = docked + '' + sideways; layout(); if (was !== docked + '' + sideways) hold(); }   // turning the phone never costs a run
+  addEventListener('resize', resized);
+  addEventListener('orientationchange', () => setTimeout(resized, 350));   // iPhones report the new size late
   $('loading').remove(); layout();
   showMenu();
   if (best) ART.depthMeter(best, A.scale).then(m => { A.meter = m; });
