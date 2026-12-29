@@ -1,1 +1,25 @@
-# inkburst
+# Ink Burst
+
+A one-tap arcade game: jet a squid through the gaps in the reef. Plain HTML, CSS and JavaScript, with nothing to build or install.
+
+This prototype holds one zone, the Sunlit Reef.
+
+## Play
+
+- **Phone or tablet:** tap to jet.
+- **Computer:** space bar or click to jet, P to pause, Enter to retry.
+
+## Change how it feels
+
+Edit the numbers in `settings.js`, or use the TUNE panel in the game. The panel remembers changes in your own browser only, so copy the ones you like into `settings.js` to make them everyone's.
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `settings.js` | Gravity, tap strength, scroll speed, gap size, gate spacing |
+| `js/game.js` | Rules, controls and drawing |
+| `js/art.js` | Loads and pre-draws the art |
+| `js/brand.js` | The name and logo |
+| `js/tune.js` | The TUNE panel |
+| `design/`, `fonts/`, `sprites/`, `css/tokens.css` | Art, lettering and colours from the design system, which was made under the working title Ink & Abyss |

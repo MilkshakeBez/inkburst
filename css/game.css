@@ -1,0 +1,69 @@
+/* Layout only. Colours, type and components come from tokens.css and design/bundle.css. */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--scrim-solid);-webkit-text-size-adjust:100%}
+body{position:fixed;inset:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#safe{position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top,0px)}
+#stage{position:absolute;overflow:hidden;touch-action:none;background:var(--water-1)}
+#world{display:block;width:100%;height:100%;touch-action:none}
+/* #ui is always 360 wide and is scaled up to the stage */
+#ui{position:absolute;left:0;top:0;width:360px;transform-origin:0 0;pointer-events:none;font-family:var(--font-display)}
+#ui button,#ui input,#tune,#paused{pointer-events:auto}
+[hidden]{display:none!important}
+.screen{position:absolute;left:0;top:var(--oy);width:360px;height:640px}
+.scrim{position:absolute;inset:0;background:var(--scrim)}
+#loading{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:var(--foam);background:var(--scrim-solid);font-family:var(--font-display)}
+
+#hudbtn{position:absolute;inset:0}
+#hudbtn .ia-pause{position:absolute;right:16px;top:var(--hud)}
+#tunebtn{position:absolute;left:16px;top:var(--hud);width:68px;padding:0}
+#hint{position:absolute;left:0;right:0;top:calc(var(--hud) + 100px);justify-content:center}
+
+#start.lift{pointer-events:none}
+#start.lift .ia-start-top{animation:up 180ms ease-in forwards}
+#start.lift .ia-start-bot{animation:down 180ms ease-in forwards}
+@keyframes up{to{transform:translateY(-240px)}}
+@keyframes down{to{transform:translateY(260px)}}
+
+#end .scrim{animation:fade 160ms both}
+#end .title{animation:drop 220ms ease-out both}
+#end .ia-end-b{animation:fade 160ms both;margin-top:28px}
+#end .ia-end-sq{animation:flop 260ms 260ms ease-in both;margin-top:auto}
+#end .ia-card{animation:rise 260ms 200ms ease-out both}
+#end .ia-end{padding-bottom:24px}
+#end .ia-end-b{margin-bottom:auto}
+#end .ia-stamp{opacity:0}
+#end .ia-stamp.land{opacity:1;animation:land 180ms ease-in}
+#end .row{display:flex;gap:12px}
+#end .victory canvas{height:178px;display:block}
+@keyframes fade{from{opacity:0}}
+@keyframes drop{from{transform:translateY(-120px)}}
+@keyframes rise{from{transform:translateY(500px)}}
+@keyframes flop{from{transform:translateY(-320px)}}
+@keyframes land{from{transform:rotate(7deg) scale(2.2);opacity:0}}
+
+#paused .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#paused .title{margin-bottom:18px}
+
+#tune{position:absolute;left:16px;right:16px;bottom:16px;padding:12px 16px 16px;background:var(--paper);color:var(--outline);border:var(--line-ink) solid var(--outline);border-radius:14px 16px 13px 15px/15px 13px 16px 14px;touch-action:none}
+#tune .head{display:flex;justify-content:space-between;color:var(--paper-ink)}
+#tune .r{display:grid;grid-template-columns:78px 1fr 46px;gap:8px;align-items:center;height:44px}
+#tune .r output{text-align:right}
+#tune .btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px;padding-bottom:4px}
+#tune .btns button{padding:0}
+#tune input{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;touch-action:none}
+#tune input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--paper-shade);border:2px solid var(--outline)}
+#tune input::-moz-range-track{height:6px;border-radius:4px;background:var(--paper-shade);border:2px solid var(--outline)}
+#tune input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12px;border-radius:9px 10px 8px 10px;background:var(--slate);border:3px solid var(--outline);box-shadow:inset 0 -4px 0 var(--slate-shade)}
+#tune input::-moz-range-thumb{width:22px;height:22px;border-radius:9px;background:var(--slate);border:3px solid var(--outline)}
+#tune input:focus-visible{outline:3px solid var(--gold);border-radius:8px}
+@media(prefers-reduced-motion:reduce){#end *,#start.lift *{animation-duration:1ms!important;animation-delay:0ms!important}}
+
+/* Computer: reef on both sides, keys on the left, TUNE docked on the right */
+#sea{position:absolute;inset:0;width:100%;height:100%}
+.docked #stage{outline:var(--line-ink) solid var(--outline);border-radius:16px}
+#keys{position:absolute;top:50%;transform:translateY(-50%);text-align:right;pointer-events:none}
+#keys .depth{margin:2px 0 24px}
+.docked>#tune{pointer-events:auto;right:auto;bottom:auto;top:50%;width:320px;transform:translateY(-50%)}
+.docked>#tune .btns{grid-template-columns:1fr 1fr}
+.docked>#tune .btns button:last-child,.docked #tunebtn,.docked #end .row .ia-btn+.ia-btn{display:none}
+.docked #end .row .ia-btn{width:248px!important}

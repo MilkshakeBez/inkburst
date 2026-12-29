@@ -1,0 +1,73 @@
+/* Made from the design system's tokens.json. Zone colours are the Sunlit Reef's. */
+@font-face{font-family:"Abyss Caps";src:url("../fonts/AbyssCaps-Regular.ttf") format("truetype");font-display:block}
+:root{
+--water-1:#8ce6df;
+--water-2:#54cdd3;
+--water-3:#2fafc3;
+--water-4:#1f8fae;
+--far:#3fb6c4;
+--near:#1a7391;
+--light:#b8f2e6;
+--rock:#6f8f96;
+--rock-light:#a9c4b4;
+--rock-shade:#476879;
+--lip:#ffe9b8;
+--accent:#f2845c;
+--accent-2:#b777c9;
+--rim:#fff6dc;
+--puff:#fff6dc;
+--puff-shade:#e6d3a9;
+--puff-line:#6d5a4a;
+--outline:#2b1733;
+--foam:#fffaf0;
+--squid:#f57d5d;
+--squid-light:#ffb18e;
+--squid-shade:#d6574f;
+--squid-back:#b5536c;
+--squid-back-shade:#8d3b5b;
+--squid-spot:#d65546;
+--squid-sucker:#f7b7a8;
+--eye:#fffaf0;
+--eye-shade:#e3d9d0;
+--mouth:#7a2440;
+--paper:#f6e6c1;
+--paper-shade:#dfc48f;
+--paper-ink:#6b4636;
+--wood:#a06a45;
+--wood-shade:#6e4434;
+--go:#6fcf57;
+--go-light:#a5ea85;
+--go-shade:#3f9443;
+--slate:#b9cbd6;
+--slate-light:#e2edf2;
+--slate-shade:#7f97a8;
+--gold:#ffc94a;
+--gold-shade:#d98f26;
+--bubble:#c9eff2;
+--bubble-line:#3d7f96;
+--speed-line:#1c6f8c;
+--scrim:#0b1220b3;
+--scrim-solid:#101a2a;
+--space-1:4px;
+--space-2:8px;
+--space-3:12px;
+--space-4:16px;
+--space-6:24px;
+--space-8:32px;
+--radius-sm:6px;
+--radius-md:12px;
+--radius-lg:16px;
+--target:48px;
+--button-primary:64px;
+--line-ink:3px;
+--line-hud:7px;
+--rim-deep:3px;
+--font-display:"Abyss Caps",Impact,sans-serif;
+}
+.score{font:400 64px/64px var(--font-display);letter-spacing:normal}
+.title{font:400 44px/46px var(--font-display);letter-spacing:normal}
+.stat-hero{font:400 52px/52px var(--font-display);letter-spacing:normal}
+.button-lg{font:400 28px/32px var(--font-display);letter-spacing:normal}
+.depth{font:400 24px/26px var(--font-display);letter-spacing:normal}
+.button{font:400 20px/24px var(--font-display);letter-spacing:normal}
+.label{font:400 15px/20px var(--font-display);letter-spacing:0.03em}

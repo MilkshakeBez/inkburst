@@ -1,0 +1,42 @@
+/* Ink & Abyss component styles. Values come from the tokens. */
+.ia-ink{color:var(--foam);-webkit-text-stroke:var(--line-hud) var(--outline);paint-order:stroke fill;font-family:var(--font-display);margin:0}
+.ia-ink--sm{-webkit-text-stroke-width:5px}
+.ia-hud{text-align:center;display:flex;flex-direction:column;align-items:center}
+.ia-hud .depth{margin-top:-2px}
+.ia-btn{appearance:none;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);cursor:pointer;color:var(--outline);border:var(--line-ink) solid var(--outline);padding:0 var(--space-6);user-select:none;touch-action:manipulation;transition:transform 60ms ease-out,box-shadow 60ms ease-out}
+.ia-btn>span{position:relative;top:-2px}
+.ia-btn--go{height:var(--button-primary);border-radius:16px 18px 15px 17px/17px 15px 18px 16px;background:var(--go);box-shadow:inset 0 4px 0 var(--go-light),inset 0 -8px 0 var(--go-shade),0 4px 0 var(--outline)}
+.ia-btn--slate{height:var(--target);border-radius:12px 13px 11px 13px/13px 11px 13px 12px;background:var(--slate);box-shadow:inset 0 3px 0 var(--slate-light),inset 0 -6px 0 var(--slate-shade),0 4px 0 var(--outline)}
+.ia-btn--go:active,.ia-btn--go.is-pressed{transform:translateY(4px);box-shadow:inset 0 3px 0 var(--go-light),inset 0 -3px 0 var(--go-shade),0 0 0 var(--outline)}
+.ia-btn--slate:active,.ia-btn--slate.is-pressed{transform:translateY(4px);box-shadow:inset 0 2px 0 var(--slate-light),inset 0 -2px 0 var(--slate-shade),0 0 0 var(--outline)}
+.ia-btn:focus-visible,.ia-btn.is-focus{outline:4px solid var(--gold);outline-offset:3px}
+.ia-btn:disabled{cursor:default;background:var(--paper-shade);color:var(--outline);box-shadow:none;transform:translateY(4px)}
+.ia-pause{width:var(--target);padding:0}
+.ia-pause svg{position:relative;top:-2px}
+.ia-sec{color:var(--paper-ink)}
+.ia-paper{position:absolute;inset:0;display:block}
+.ia-banner{position:relative;width:272px;height:92px;color:var(--outline);text-align:center}
+.ia-banner-t{position:relative;padding-top:18px;display:grid;gap:var(--space-1)}
+.ia-card{position:relative;width:300px;height:250px;color:var(--outline);text-align:left}
+.ia-plank{position:absolute;left:-14px;top:-18px}
+.ia-card-b{position:relative;padding:28px var(--space-6) 0}
+.ia-card-b .stat-hero{margin-top:-2px}
+.ia-rule{height:3px;border-radius:2px;background:var(--paper-shade);margin:var(--space-2) 0}
+.ia-stat{display:flex;justify-content:space-between;align-items:center;height:26px}
+.ia-rank{display:flex;gap:var(--space-3);align-items:center}
+.ia-stamp{display:inline-block;background:var(--gold);color:var(--outline);border:var(--line-ink) solid var(--outline);border-radius:var(--radius-sm);padding:3px var(--space-2) 4px;transform:rotate(7deg);box-shadow:inset 0 -3px 0 var(--gold-shade);white-space:nowrap}
+.ia-card .ia-stamp{position:absolute;right:10px;top:30px}
+.ia-stage{position:relative;flex:none;width:360px;height:640px;overflow:hidden;background:var(--water-4)}
+.ia-world{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ia-ui{position:absolute;inset:0}
+.ia-ui>.ia-hud{position:absolute;left:0;right:0;top:28px}
+.ia-ui>.ia-depth{position:absolute;left:var(--space-2);top:156px}
+.ia-tr{position:absolute;right:var(--space-4);top:28px}
+.ia-ban-pos{position:absolute;left:44px;top:140px}
+.ia-start-top{position:absolute;left:0;right:0;top:40px;text-align:center}
+.ia-start-bot{position:absolute;left:0;right:0;bottom:22px;display:flex;flex-direction:column;align-items:center;gap:var(--space-3)}
+.ia-tap{display:flex;align-items:center;gap:var(--space-2)}
+.ia-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:24px}
+.ia-end-sq{position:relative;z-index:1;height:150px;margin:-6px 0 -8px;pointer-events:none}
+.ia-end-b{display:flex;flex-direction:column;gap:14px;margin-top:20px}
+.ia-squid,.ia-wordmark,.ia-depth{display:inline-block;vertical-align:top;max-width:none}

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ink Burst</title>
+<meta name="claude:search" content="Ink Burst: a playable prototype of a one-tap arcade game about a squid. Tap to jet the squid up through gaps in coral rock gates, in the style of Flappy Bird, and see the depth and score reached. On a computer it also plays with the space bar or a click. Portrait cartoon look in a bright turquoise reef, with a panel of sliders that tune gravity, tap strength, scroll speed, gap size and gate spacing.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101a2a">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="design/bundle.css">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div id="safe"></div>
+<canvas id="sea" aria-hidden="true"></canvas>
+<aside id="keys" hidden></aside>
+<main id="stage">
+  <canvas id="world" aria-label="Ink Burst playfield"></canvas>
+  <div id="ui">
+    <div id="hudbtn" hidden></div>
+    <div id="hint" class="ia-tap" hidden></div>
+    <div id="start" class="screen" hidden></div>
+    <div id="paused" hidden></div>
+    <div id="end" hidden></div>
+    <section id="tune" aria-label="Tuning panel" hidden></section>
+  </div>
+  <div id="loading" class="depth">DIVING IN</div>
+</main>
+<script src="settings.js"></script>
+<script src="design/bundle.js"></script>
+<script src="js/brand.js"></script>
+<script src="js/art.js"></script>
+<script src="js/tune.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
