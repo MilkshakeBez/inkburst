@@ -1,7 +1,7 @@
 /* INK BURST: GAME FEEL SETTINGS
    This is the only file you need to change to alter how the game plays.
    Change the number after "value:". min, max and step set the range of the
-   slider in the on-screen TUNE panel.
+   slider in the on-screen TUNE panel, which shows when the address ends in #tune.
    All distances are in game pixels: the play area is 360 wide and 640 tall. */
 window.SETTINGS = {
 

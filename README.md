@@ -11,7 +11,7 @@ This prototype holds one zone, the Sunlit Reef.
 
 ## Change how it feels
 
-Edit the numbers in `settings.js`, or use the TUNE panel in the game. The panel remembers changes in your own browser only, so copy the ones you like into `settings.js` to make them everyone's.
+Edit the numbers in `settings.js`, or use the TUNE panel in the game. Visitors don't see the panel: it appears when `#tune` is added to the end of the address. The panel remembers changes in your own browser only, so copy the ones you like into `settings.js` to make them everyone's.
 
 ## Files
 

@@ -47,7 +47,7 @@
   let wasDocked = false;
   function placeTune(x) {
     const t = $('tune');
-    if (docked) { if (t.parentNode !== document.body) document.body.append(t); t.style.left = x + 'px'; t.hidden = !A; }
+    if (docked) { if (t.parentNode !== document.body) document.body.append(t); t.style.left = x + 'px'; t.hidden = !A || !window.TUNE.on; }
     else if (wasDocked) { $('ui').append(t); t.style.left = ''; t.hidden = true; }
     wasDocked = docked;
   }
@@ -157,7 +157,7 @@
   }
   $('hint').innerHTML = part(IA.screenStart(), '.ia-tap').innerHTML;
   $('hudbtn').innerHTML = '<button type="button" id="tunebtn" class="ia-btn ia-btn--slate label"><span>TUNE</span></button>' + IA.pauseButton();
-  $('tunebtn').onclick = openTune;
+  $('tunebtn').onclick = openTune; $('tunebtn').hidden = !window.TUNE.on;
   function pause() { if (state !== 'run' && state !== 'hold') return; hold(); hideTune(); $('hint').hidden = true; $('paused').hidden = false; }
   function resume() { $('paused').hidden = true; $('hint').hidden = false; }
   $('hudbtn').lastElementChild.onclick = pause;
@@ -186,8 +186,9 @@
     el.lastElementChild.append(card);
     const box = card.querySelector('.ia-end-b'), [retry, menu] = box.children, row = document.createElement('div');
     row.className = 'row'; menu.style.width = '164px'; menu.style.padding = 0; box.append(row); row.append(menu);
-    row.insertAdjacentHTML('beforeend', IA.button('TUNE', { kind: 'slate', width: 72 })); row.lastElementChild.style.padding = 0;
-    retry.onclick = () => { hideTune(); startRun(false); }; menu.onclick = showMenu; row.lastElementChild.onclick = openTune;
+    if (window.TUNE.on) { row.insertAdjacentHTML('beforeend', IA.button('TUNE', { kind: 'slate', width: 72 })); row.lastElementChild.style.padding = 0; row.lastElementChild.onclick = openTune; }
+    else menu.style.width = '248px';
+    retry.onclick = () => { hideTune(); startRun(false); }; menu.onclick = showMenu;
     const st = card.querySelectorAll('.ia-stat .button');
     end = { record, sq: card.querySelector('.ia-end-sq'), nums: [[card.querySelector('.stat-hero'), lastDepth, 'm'], [st[0], score, ''], [st[1], taps, '']], done: false, win: null };
     count(calm.matches ? 1 : 0);

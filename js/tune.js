@@ -3,8 +3,11 @@
 (function () {
   'use strict';
   const KEY = 'ink-abyss-tune' /* the old name, kept so saved settings still load */, S = window.SETTINGS, keys = Object.keys(S);
+  // Hidden from visitors: the panel shows only when the address ends in #tune
+  const on = location.hash === '#tune';
+  addEventListener('hashchange', () => location.reload());
   const file = {}, live = {}; keys.forEach(k => { file[k] = live[k] = S[k].value; });
-  try { // ignore remembered values once settings.js itself has been changed
+  if (on) try { // ignore remembered values once settings.js itself has been changed
     const m = JSON.parse(localStorage.getItem(KEY));
     if (m && JSON.stringify(m.file) === JSON.stringify(file)) keys.forEach(k => { if (Number.isFinite(m.live[k])) live[k] = Math.min(S[k].max, Math.max(S[k].min, m.live[k])); });
   } catch (e) {}
@@ -28,5 +31,5 @@
     done.onclick = onDone;
     show();
   }
-  window.TUNE = { live, build };
+  window.TUNE = { on, live, build };
 })();
