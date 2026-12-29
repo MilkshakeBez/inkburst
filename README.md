@@ -2,7 +2,7 @@
 
 A one-tap arcade game: jet a squid through the gaps in the reef. Plain HTML, CSS and JavaScript, with nothing to build or install.
 
-This prototype holds one zone, the Sunlit Reef.
+This prototype holds two levels: the Sunlit Reef, then from 200m the darker Twilight Drop.
 
 ## Play
 
@@ -17,9 +17,11 @@ Edit the numbers in `settings.js`, or use the TUNE panel in the game. Visitors d
 
 | File | What it is |
 | --- | --- |
-| `settings.js` | Gravity, tap strength, scroll speed, gap size, gate spacing |
+| `settings.js` | Each level's length, gravity, tap strength, scroll speed, gap size, gate spacing and height changes |
 | `js/game.js` | Rules, controls and drawing |
 | `js/art.js` | Loads and pre-draws the art |
+| `js/painter.js` | Puts the art on screen with the phone's graphics chip |
+| `js/share.js` | The SHARE button and its picture |
 | `js/brand.js` | The name and logo |
 | `js/tune.js` | The TUNE panel |
 | `design/`, `fonts/`, `sprites/`, `css/tokens.css` | Art, lettering and colours from the design system, which was made under the working title Ink & Abyss |
