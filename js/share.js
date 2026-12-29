@@ -4,7 +4,7 @@
   'use strict';
   const IA = window.InkAbyss, ART = window.ART, W = 360, H = 480, SCALE = 3;
   const link = () => location.origin + location.pathname.replace(/index\.html$/, '');
-  const words = r => (r.isBest ? 'New personal best! ' : '') + 'I reached ' + r.depth + 'm in ' + window.BRAND.NAME + ' with ' + r.bursts + ' ink burst' + (r.bursts === 1 ? '' : 's') + '. Can you go deeper? ' + link();
+  const words = r => (r.isBest ? 'New personal best!\n' : '') + 'Depth reached: ' + r.depth + 'm\nTotal inks: ' + r.bursts + '\n\u{1F991} Beat my score - ' + link();
 
   async function picture(r) {
     const c = ART.canvas(W * SCALE, H * SCALE), g = c.getContext('2d'); g.scale(SCALE, SCALE);
@@ -30,9 +30,15 @@
 
     text('DEPTH REACHED', 54, top + 42, 14, 'paper-ink'); text(r.depth + 'm', 54, top + 88, 44, 'outline');
     g.strokeStyle = ART.colour('paper-shade'); g.lineWidth = 3; g.beginPath(); g.moveTo(54, top + 104); g.lineTo(306, top + 104); g.stroke();
-    text('TOTAL INK BURSTS', 54, top + 132, 14, 'paper-ink'); text(String(r.bursts), 306, top + 134, 20, 'outline', 'right');
+    text('TOTAL INKS', 54, top + 132, 14, 'paper-ink'); text(String(r.bursts), 306, top + 134, 20, 'outline', 'right');
     text('SCORE', 54, top + 160, 14, 'paper-ink'); text(String(r.score), 306, top + 162, 20, 'outline', 'right');
-    text(link().replace(/^https?:\/\/|\/$/g, '').toUpperCase(), W / 2, 473, 10, 'foam', 'center', 3.5);
+    // The challenge line: the phone's own squid emoji, then the words, centred together
+    const dare = 'BEAT MY SCORE - ' + link().replace(/^https?:\/\/|\/$/g, '').toUpperCase(); let size = 13;
+    const wide = () => { g.font = size + 'px "Abyss Caps"'; return g.measureText(dare).width; };
+    while (size > 8 && wide() > 316) size -= .5;
+    const x = (W - wide() - 20) / 2;
+    text(dare, x + 20, 472, size, 'foam', 'left', 4);
+    g.font = '15px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.fillText('\u{1F991}', x - 2, 473);
     return new Promise((ok, no) => c.toBlob(b => b ? ok(new File([b], 'ink-burst-' + r.depth + 'm.png', { type: 'image/png' })) : no(new Error('No picture')), 'image/png'));
   }
 

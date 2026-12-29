@@ -227,7 +227,7 @@
     const isBest = !from && lastDepth > best, record = isBest && best > 0;
     if (isBest) { best = lastDepth; try { localStorage.setItem('ink-abyss-best', best); } catch (e) {} newMeter(best); }
     const zone = LEVELS[lv].zone, job = window.SHARE.prepare({ zone, depth: lastDepth, bursts: taps, score, best, isBest });
-    const el = $('end'), card = part(IA.screenEnd({ zone, depth: lastDepth, score, puffs: taps, rank: '', record }).replace('JET PUFFS', 'INK BURSTS'), '.ia-end');
+    const el = $('end'), card = part(IA.screenEnd({ zone, depth: lastDepth, score, puffs: taps, rank: '', record }).replace('JET PUFFS', 'TOTAL INKS'), '.ia-end');
     el.innerHTML = '<div class="scrim"></div><div class="screen"></div>';
     el.lastElementChild.append(card);
     const box = card.querySelector('.ia-end-b'), [retry, menu] = box.children, row = document.createElement('div');
