@@ -231,9 +231,9 @@
     el.innerHTML = '<div class="scrim"></div><div class="screen"></div>';
     el.lastElementChild.append(card);
     const box = card.querySelector('.ia-end-b'), [retry, menu] = box.children, row = document.createElement('div');
-    row.className = 'row'; box.append(row); row.innerHTML = IA.button('SHARE', { kind: 'slate' }); menu.style.width = ''; row.append(menu);
-    row.firstElementChild.onclick = () => window.SHARE.share(job, $('share')).catch(() => {});
-    if (window.TUNE.on) { row.insertAdjacentHTML('beforeend', IA.button('TUNE', { kind: 'slate' })); row.lastElementChild.classList.add('tunes'); menu.firstChild.textContent = docked ? 'MAIN MENU' : 'MENU'; row.lastElementChild.onclick = openTune; }
+    row.className = 'row'; box.append(row); row.innerHTML = IA.button('SHARE', { kind: 'slate' }) + IA.button('PICTURE', { kind: 'slate' }); menu.style.width = ''; menu.firstChild.textContent = 'MENU'; row.append(menu);
+    const [send, photo] = row.children; send.onclick = () => window.SHARE.share(job, send); photo.onclick = () => window.SHARE.sharePicture(job, $('share')).catch(() => {});
+    if (window.TUNE.on) { row.insertAdjacentHTML('beforeend', IA.button('TUNE', { kind: 'slate' })); row.lastElementChild.classList.add('tunes'); row.lastElementChild.onclick = openTune; }
     retry.onclick = () => { hideTune(); startRun(false); }; menu.onclick = showMenu;
     const st = card.querySelectorAll('.ia-stat .button');
     end = { record, sq: card.querySelector('.ia-end-sq'), nums: [[card.querySelector('.stat-hero'), lastDepth, 'm'], [st[0], score, ''], [st[1], taps, '']], done: false, win: null };

@@ -35,6 +35,9 @@ body{position:fixed;inset:0;user-select:none;-webkit-user-select:none;-webkit-to
 #end .ia-stamp.land{opacity:1;animation:land 180ms ease-in}
 #end .row,#share .row{display:flex;gap:10px;width:248px}
 #end .row .ia-btn,#share .row .ia-btn{flex:1 1 auto;padding:0;white-space:nowrap}
+#end .row{gap:8px}
+#end .row .ia-btn{font-size:16px}
+body:not(.docked) #end .row:has(.tunes) .ia-btn{font-size:13px}
 
 #share{position:absolute;z-index:3;inset:0;pointer-events:auto}
 #share .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
