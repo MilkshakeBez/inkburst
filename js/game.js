@@ -5,7 +5,7 @@
   const stage = $('stage'), world = $('world'), ctx = world.getContext('2d', { alpha: false });
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const W = 360, H = 640, SX = 124, SIZE = .5;          // play area, squid's place and size
-  const MENU = { x: 172, y: 362, size: .84 };
+  const MENU = { x: 172, y: 362, size: .84 };           // moved and enlarged on a sideways phone
   const HIT = { r: 18, ax: 2, ay: -5, bx: 10, by: -28 }; // capsule 36 wide, 60 long, along the body
   const LIP = 39, BODY = 35, FLOOR = 622;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -13,50 +13,60 @@
   /* ---------- fit the screen ----------
      The play area is the same on every screen, so the game is equally hard everywhere.
      A computer gets a margin of reef around it, and the TUNE panel docked beside it.
-     A phone on its side gets the same layout, with full-size buttons beside the game. */
+     A phone on its side fills the whole screen: the same rules and sizes, but you see further. */
   const SIDE = 344, fingers = matchMedia('(pointer: coarse)').matches;
-  let docked = false, sideways = false, EDGE = 24, S = 2, cap = ART.MAX_SCALE, oy = 0, VH = H, hud = 28;
+  let docked = false, sideways = false,
+    VW = W, left = 0, right = W, HK = 1, water = null,      // width of the view, and its edges in game pixels
+    S = 2, cap = ART.MAX_SCALE, oy = 0, VH = H, hud = 28, inset = 0;
   function layout() {
     const vw = innerWidth, vh = innerHeight;
-    sideways = vh < 560 && vw - vh * W / H >= 400; EDGE = sideways ? 5 : 24;
-    const framed = (vh - EDGE * 2) * W / H;
-    docked = sideways || (vh >= 560 && (vw - framed) / 2 >= SIDE);
-    const tall = docked ? H : clamp(vh / (vw / W), H, H + ART.EXTRA * 2);
-    const w = docked ? framed : Math.min(vw, vh * W / tall), k = w / W;    // CSS pixels per game pixel
+    sideways = vh < 560 && vw > vh * 1.2;
+    const framed = (vh - 48) * W / H;
+    docked = vh >= 560 && (vw - framed) / 2 >= SIDE;
+    const tall = docked || sideways ? H : clamp(vh / (vw / W), H, H + ART.EXTRA * 2);
+    const w = sideways ? vw : docked ? framed : Math.min(vw, vh * W / tall), k = sideways ? vh / H : w / W;    // CSS pixels per game pixel
     document.body.classList.toggle('docked', docked); document.body.classList.toggle('sideways', sideways);
     VH = tall; oy = (VH - H) / 2;
-    hud = Math.max(oy ? 20 : 28, $('safe').offsetHeight / k + 12);
+    VW = w / k; HK = sideways ? 1.6 : 1;
+    left = sideways ? SX - VW * .22 : 0; right = left + VW;   // the squid sits about a fifth of the way across
+    Object.assign(MENU, sideways ? { x: left + VW / 2 - 12, y: 385, size: 1.5 } : { x: 172, y: 362, size: .84 });
+    hud = sideways ? 6 : Math.max(oy ? 20 : 28, $('safe').offsetHeight / k + 12);
     Object.assign(stage.style, { width: w + 'px', height: VH * k + 'px', left: (vw - w) / 2 + 'px', top: (vh - VH * k) / 2 + 'px' });
-    const ui = $('ui'); ui.style.height = VH + 'px'; ui.style.transform = 'scale(' + k + ')';
-    ui.style.setProperty('--oy', oy + 'px'); ui.style.setProperty('--hud', hud + 'px');
-    const cw = Math.round(W * Math.min(cap, k * (devicePixelRatio || 1)));
-    S = cw / W; world.width = cw; world.height = Math.round(VH * S);
-    drawSea(vw, vh, w, k); placeTune((vw + w) / 2 + (sideways ? 16 : 24), (vw - w) / 2, vh);
+    const ui = $('ui'), uk = sideways ? vh / 360 : k;       // menus are drawn larger on a sideways phone
+    ui.style.width = w / uk + 'px'; ui.style.height = VH * k / uk + 'px'; ui.style.transform = 'scale(' + uk + ')';
+    ui.style.setProperty('--oy', oy + 'px'); ui.style.setProperty('--hud', (sideways ? 12 : hud) + 'px');
+    const notch = getComputedStyle($('safe')); ui.style.setProperty('--notch', Math.max(parseFloat(notch.paddingLeft) || 0, parseFloat(notch.paddingRight) || 0) / uk + 'px');
+    inset = (parseFloat(notch.paddingLeft) || 0) / k;
+    const cw = Math.round(VW * Math.min(cap, k * (devicePixelRatio || 1)));
+    S = cw / VW; world.width = cw; world.height = Math.round(VH * S);
+    drawSea(vw, vh, w, k); placeTune((vw + w) / 2 + 24); wideWater();
     const beside = (vw + w) / 2 + 24 + 'px';
-    $('keys').hidden = !docked || (sideways && window.TUNE.on);
-    Object.assign($('keys').style, sideways ? { left: beside, right: 'auto', textAlign: 'left' } : { left: 'auto', right: beside, textAlign: '' });
-    $('side').hidden = !sideways; $('side').style.right = beside;
+    $('keys').hidden = !docked; $('keys').style.right = beside;
+  }
+  /* Still water for the wide view, joined once from mirrored copies of the finished art */
+  function wideWater() {
+    water = null; if (!sideways || !A) return;
+    water = ART.canvas(world.width, world.height); const g = water.getContext('2d'); g.scale(S, S); g.translate(-left, 0);
+    for (let i = Math.floor(left / W); i * W < right; i++) { g.save(); g.translate((i + (i % 2 ? 1 : 0)) * W, 0); g.scale(i % 2 ? -1 : 1, 1); g.drawImage(A.water.c, 0, 0, W + 1, H); g.restore(); }
   }
   /* The water beside the play area: the same finished art, painted once per window size */
   function drawSea(vw, vh, w, k) {
     const sea = $('sea'); sea.hidden = !A || vw - w < 2; if (sea.hidden) return;
     const sharp = Math.min(2, devicePixelRatio || 1); sea.width = vw * sharp; sea.height = vh * sharp;
     const g = sea.getContext('2d'); g.scale(sharp, sharp);
-    const left = (vw - w) / 2, top = (vh - VH * k) / 2 + oy * k;
+    const edge = (vw - w) / 2, top = (vh - VH * k) / 2 + oy * k;
     g.fillStyle = ART.colour('light'); g.fillRect(0, 0, vw, vh);
-    for (let i = -Math.ceil(left / w); i * w + left < vw; i++) {     // mirror every other tile so the bands meet
-      g.save(); g.translate(Math.round(left + i * w) + (i % 2 ? w : 0), top); g.scale(i % 2 ? -1 : 1, 1);
+    for (let i = -Math.ceil(edge / w); i * w + edge < vw; i++) {     // mirror every other tile so the bands meet
+      g.save(); g.translate(Math.round(edge + i * w) + (i % 2 ? w : 0), top); g.scale(i % 2 ? -1 : 1, 1);
       g.drawImage(A.water.c, 0, 0, w + 1, H * k); g.restore();
     }
-    for (const p of [A.far, A.near]) for (let x = left - Math.ceil(left / (w * 2)) * w * 2; x < vw; x += w * 2) g.drawImage(p.c, x, top + p.y * k, w * 2 + 1, p.h * k);
+    for (const p of [A.far, A.near]) for (let x = edge - Math.ceil(edge / (w * 2)) * w * 2; x < vw; x += w * 2) g.drawImage(p.c, x, top + p.y * k, w * 2 + 1, p.h * k);
     g.fillStyle = ART.colour('scrim'); g.fillRect(0, 0, vw, vh);
   }
   let wasDocked = false;
-  function placeTune(x, room, vh) {
+  function placeTune(x) {
     const t = $('tune');
-    if (docked) { if (t.parentNode !== document.body) document.body.append(t); t.style.left = x + 'px'; t.hidden = !A || !window.TUNE.on;
-      const notch = parseFloat(getComputedStyle($('safe')).paddingRight) || 0;   // shrink to fit a sideways phone
-      t.style.setProperty('--fit', sideways && t.offsetHeight ? Math.min(1, (vh - 12) / t.offsetHeight, (room - notch - 24) / t.offsetWidth) : 1); }
+    if (docked) { if (t.parentNode !== document.body) document.body.append(t); t.style.left = x + 'px'; t.hidden = !A || !window.TUNE.on; }
     else if (wasDocked) { $('ui').append(t); t.style.left = ''; t.hidden = true; }
     wasDocked = docked;
   }
@@ -86,6 +96,7 @@
     const p = gates[gates.length - 1], last = p ? p.c : 320, c = mid(last + (Math.random() * 2 - 1) * (p ? F.gapShift : 60), V.gapSize);
     gates.push({ x: p ? p.x + V.gateSpacing : W + 60, c, gap: V.gapSize, art: Math.floor(Math.random() * A.gates.length), spare: 99, passed: false, shocked: false });
   }
+  const fill = () => { while (gates.length && gates[gates.length - 1].x < right + 60) addGate(); };
   function retune() {
     let prev = null;
     for (const g of gates) {
@@ -93,7 +104,7 @@
       if (ahead) { g.gap = V.gapSize; if (prev) g.x = Math.max(prev.x + V.gateSpacing, SX + 81); }
       prev = g;
     }
-    while (state !== 'menu' && gates.length && gates[gates.length - 1].x < W + 60) addGate();
+    fill();
   }
 
   /* ---------- collision: the capsule against the rock and its lips ---------- */
@@ -121,7 +132,7 @@
     reset(); y = fromMenu ? MENU.y : 330; sinceStart = fromMenu ? 0 : 9; state = 'run';
     $('end').hidden = true; $('hudbtn').hidden = false; $('hint').hidden = true;
     if (fromMenu) { $('start').classList.add('lift'); setTimeout(() => { $('start').hidden = true; }, 190); }
-    addGate(); jet();
+    addGate(); fill(); jet();
   }
   function touch() {
     if (!$('paused').hidden) return;
@@ -173,16 +184,6 @@
   $('keys').innerHTML = (fingers ? [['TAP ANYWHERE', 'JET']] : [['SPACE OR CLICK', 'JET'], ['P', 'PAUSE'], ['ENTER', 'RETRY']]).map(([a, b]) => '<div class="ia-ink ia-ink--sm label">' + a + '</div><div class="ia-ink ia-ink--sm depth">' + b + '</div>').join('');
   $('paused').innerHTML = '<div class="scrim"></div><div class="in"><div class="ia-ink title">PAUSED</div>' + IA.button('RESUME', { width: 248 }) + IA.button('MAIN MENU', { kind: 'slate', width: 248 }) + '</div>';
   { const [a, b] = $('paused').querySelectorAll('button'); a.onclick = resume; b.onclick = showMenu; }
-
-  // The buttons beside the game on a sideways phone, where the ones inside it would be too small
-  let sideShows = '';
-  function drawSide() {
-    const now = !sideways ? '' : !$('paused').hidden ? 'paused' : state === 'over' ? 'over' : state === 'run' || state === 'hold' ? 'run' : '';
-    if (now === sideShows) return; sideShows = now;
-    const set = { paused: [['RESUME', 'go', resume], ['MAIN MENU', 'slate', showMenu]], over: [['RETRY', 'go', () => startRun(false)], ['MAIN MENU', 'slate', showMenu]], run: [['PAUSE', 'slate', pause]] }[now] || [];
-    $('side').innerHTML = set.map(([t, kind]) => IA.button(t, { kind, width: 168 })).join('');
-    [...$('side').children].forEach((b, i) => { b.onclick = set[i][2]; });
-  }
 
   function openTune() {
     if (state !== 'run' && state !== 'hold' && state !== 'over') return;
@@ -242,8 +243,8 @@
     for (const g of gates) g.x -= dx;
     for (const p of puffs) if (p.t >= 0) p.x -= dx;
     for (const b of bubbles) b.x -= dx;
-    if (gates[gates.length - 1].x < W + 60) addGate();
-    if (gates[0].x < -60) gates.shift();
+    fill();
+    if (gates[0].x < left - 60) gates.shift();
     grace = Math.max(0, grace - dt);   // one safe second after a pause, shown by a blink
     for (const g of gates) {
       if (g.x > SX + 90 || g.x < SX - 90) continue;
@@ -270,7 +271,7 @@
   /* ---------- drawing: only copies of pictures made at load ---------- */
   const snap = v => Math.round(v * S) / S;                   // whole pixels, so looping art shows no seam
   function pic(p, x, y, k) { k = k || 1; ctx.drawImage(p.c, x + p.x * k, y + p.y * k, p.w * k, p.h * k); }
-  function strip(p, speed) { const o = -snap((scroll * speed) % 720); ctx.drawImage(p.c, o, p.y, 720, p.h); if (o < -W) ctx.drawImage(p.c, o + 720, p.y, 720, p.h); }
+  function strip(p, speed) { let o = -snap((scroll * speed) % 720); while (o > left) o -= 720; for (; o < right; o += 720) if (o + 720 > left) ctx.drawImage(p.c, o, p.y, 720, p.h); }
   function squid(x, y, size) {
     const c = A.clips[anim.clip]; let f = Math.floor(anim.t * c.fps / 1000 + 1e-6);
     if (anim.clip === 'idle') f = calm.matches ? 0 : f % c.n;
@@ -303,23 +304,26 @@
     if (oy) { ctx.fillStyle = light; ctx.fillRect(0, 0, W, oy + 1); }
     let sx = 0, sy = 0;
     if (state === 'hit' && hitT < 120 && !calm.matches) { const k = 6 * (1 - hitT / 120); sx = (Math.random() * 2 - 1) * k; sy = (Math.random() * 2 - 1) * k; }
-    ctx.setTransform(S, 0, 0, S, 0, Math.round(oy * S));
-    pic(A.water, 0, 0);
+    const ox = Math.round(-left * S);
+    if (water) ctx.drawImage(water, 0, 0, VW, H);
+    ctx.setTransform(S, 0, 0, S, ox, Math.round(oy * S));
+    if (!water) pic(A.water, 0, 0);
     strip(A.far, .2); strip(A.near, .6);
-    if (sx || sy) ctx.setTransform(S, 0, 0, S, sx * S, Math.round(oy * S) + sy * S);
+    if (sx || sy) ctx.setTransform(S, 0, 0, S, ox + sx * S, Math.round(oy * S) + sy * S);
 
     const B = ART.PUFF_BOX, pc = A.puff.c, pw = pc.width / 6, ph = pc.height / 3;
     for (const p of puffs) if (p.t >= 0) {
       const f = Math.min(ART.PUFF_N - 1, Math.floor(p.t / 560 * ART.PUFF_N)), k = .72 * p.size;
       ctx.drawImage(pc, (f % 6) * pw, Math.floor(f / 6) * ph, pw, ph, p.x + B[0] * k, p.y + B[1] * k, B[2] * k, B[3] * k);
     }
-    for (const g of gates) if (g.x < W + 44) {
+    for (const g of gates) if (g.x < right + 44) {
       const a = A.gates[g.art], c = mid(g.c, g.gap);
       ctx.drawImage(a.top, g.x - 44, c - g.gap / 2 - a.h + 4, a.w, a.h);
       ctx.drawImage(a.bottom, g.x - 44, c + g.gap / 2 - 4, a.w, a.h);
     }
     if (state === 'menu') {
-      pic(A.bubble, 262, 300); pic(A.bubble, 276, 276, .57); pic(A.bubble, 96, 252, .71);
+      const m = MENU.size / .84;
+      for (const [bx, by, bk] of [[90, -62, 1], [104, -86, .57], [-76, -110, .71]]) pic(A.bubble, MENU.x + bx * m, MENU.y + by * m, bk * m);
       squid(MENU.x, MENU.y, MENU.size);
     } else {
       const k = clamp(sinceStart / .22, 0, 1), e = 1 - Math.pow(1 - k, 3), x = lerp(MENU.x, SX, e), size = lerp(MENU.size, SIZE, e);
@@ -338,15 +342,17 @@
   }
   const light = ART.colour('light');
   function drawHud() {
-    ctx.setTransform(S, 0, 0, S, 0, 0);
+    ctx.setTransform(S * HK, 0, 0, S * HK, 0, 0);
+    const mid = VW / HK / 2;
     const s = scoreText(String(score)), d = depthText(depth() + 'm');
     const k = bump < .16 ? 1 + .18 * Math.sin(bump / .16 * Math.PI) : 1;
-    ctx.drawImage(s, W / 2 - 100 * k, hud + 24 - 36 * k, 200 * k, 72 * k);
-    ctx.drawImage(d, W / 2 - 70, hud + 54, 140, 36);
-    const m = A.meter, top = oy + 156, h = 14 + depthPos(depth()) * 60;
-    pic(m.empty, 8, top);
-    ctx.drawImage(m.full.c, 0, 0, m.full.c.width, h / 330 * m.full.c.height, 8, top, 34, h);
-    pic(m.eye, 8, top + h - 14);
+    ctx.drawImage(s, mid - 100 * k, hud + 24 - 36 * k, 200 * k, 72 * k);
+    ctx.drawImage(d, mid - 70, hud + 54, 140, 36);
+    ctx.setTransform(S, 0, 0, S, 0, 0);
+    const m = A.meter, mx = 8 + inset, top = oy + 156, h = 14 + depthPos(depth()) * 60;
+    pic(m.empty, mx, top);
+    ctx.drawImage(m.full.c, 0, 0, m.full.c.width, h / 330 * m.full.c.height, mx, top, 34, h);
+    pic(m.eye, mx, top + h - 14);
   }
 
   /* ---------- the loop ---------- */
@@ -371,9 +377,9 @@
     if (state === 'hit') { hitT += ms; if (hitT >= 400) showEnd(); }
     if (state === 'over') tickEnd(ms);
     if (state !== 'hold') animate(ms);
-    draw(); drawSide();
+    draw();
   }
-  function resized() { const was = docked + '' + sideways; layout(); if (was !== docked + '' + sideways) hold(); }   // turning the phone never costs a run
+  function resized() { const was = docked + '' + sideways; layout(); if (gates.length) fill(); if (was !== docked + '' + sideways) hold(); }   // turning the phone never costs a run
   addEventListener('resize', resized);
   addEventListener('orientationchange', () => setTimeout(resized, 350));   // iPhones report the new size late
   $('loading').remove(); layout();

@@ -2,7 +2,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--scrim-solid);-webkit-text-size-adjust:100%}
 body{position:fixed;inset:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#safe{position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px)}
+#safe{position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px);padding-left:env(safe-area-inset-left,0px)}
 #stage{position:absolute;overflow:hidden;touch-action:none;background:var(--water-1)}
 #world{display:block;width:100%;height:100%;touch-action:none}
 /* #ui is always 360 wide and is scaled up to the stage */
@@ -68,10 +68,19 @@ body{position:fixed;inset:0;user-select:none;-webkit-user-select:none;-webkit-to
 .docked>#tune .btns button:last-child,.docked #tunebtn,.docked #end .row .ia-btn+.ia-btn{display:none}
 .docked #end .row .ia-btn{width:248px!important}
 
-/* Phone on its side */
-#side{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px}
-#side .ia-btn{padding:0}
-.sideways #hudbtn,.sideways #end .ia-end-b,.sideways #paused .ia-btn{display:none!important}
-.sideways #end .ia-card{margin-bottom:auto}
-.sideways #stage{border-radius:8px}
-.sideways>#tune{transform-origin:0 50%;transform:translateY(-50%) scale(var(--fit,1))}
+/* Phone on its side: the menus are 360 tall here and as wide as the screen */
+.sideways .screen{width:100%;height:100%}
+.sideways #hudbtn .ia-pause{width:58px;height:58px;right:calc(16px + var(--notch))}
+.sideways #tunebtn{left:auto;right:calc(86px + var(--notch));height:58px}
+.sideways #tune{left:auto;right:calc(16px + var(--notch));width:328px;bottom:auto;top:50%;transform:translateY(-50%)}
+.sideways #hint{top:112px}
+.sideways .ia-start-top{left:auto;right:calc(50% + 112px);top:50%;margin-top:-86px}
+.sideways .ia-start-bot{left:calc(50% + 124px);right:auto;bottom:auto;top:50%;margin-top:-74px}
+.sideways #end .ia-end{display:grid;grid-template-columns:300px 248px;grid-template-rows:150px auto auto;column-gap:48px;justify-content:center;align-content:center;padding:0}
+.sideways #end .title{grid-area:1/2;align-self:end;justify-self:center;white-space:nowrap}
+.sideways #end .ia-end-sq{grid-area:1/1;justify-self:center;margin:0 0 -18px;height:auto;align-self:end}
+.sideways #end .ia-end-sq .ia-squid{height:150px;width:auto;margin-bottom:-12px}
+.sideways #end .victory canvas{height:150px}
+.sideways #end .ia-card{grid-area:2/1;margin:0}
+.sideways #end .ia-end-b{grid-area:2/2;margin:18px 0 0}
+.sideways #ui:has(#tune:not([hidden])) #hudbtn{visibility:hidden}
